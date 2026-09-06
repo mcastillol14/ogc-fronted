@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CircleCheckBig, Eye, EyeOff, KeyRound, Lock, Mail, Phone, User, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Lock, Mail, Phone, User, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
 const INITIAL_REGISTER_FORM = {
   name: '',
   lastName: '',
   email: '',
-  userName: '',
   password: '',
   phoneNumber: '',
   address: '',
@@ -24,7 +23,6 @@ export default function AuthModal() {
     openAuthModal,
     register,
     requestPasswordReset,
-    verifyEmail,
   } = useAuth();
 
   const [mode, setMode] = useState(authMode);
@@ -34,9 +32,8 @@ export default function AuthModal() {
   const [feedback, setFeedback] = useState(null);
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [registerForm, setRegisterForm] = useState(INITIAL_REGISTER_FORM);
-  const [verificationForm, setVerificationForm] = useState({ email: '', code: '' });
   const [resetRequestEmail, setResetRequestEmail] = useState('');
-  const [resetConfirmForm, setResetConfirmForm] = useState({ email: '', code: '', newPassword: '' });
+  const [resetConfirmForm, setResetConfirmForm] = useState({ customerId: '', resetToken: '', newPassword: '' });
 
   useEffect(() => {
     if (isAuthModalOpen) {
@@ -72,29 +69,6 @@ export default function AuthModal() {
 
     try {
       await register(registerForm);
-      setVerificationForm({ email: registerForm.email, code: '' });
-      setMode('verify');
-      setFeedback({
-        type: 'success',
-        message: 'Cuenta creada. Introduce el código de verificación enviado a tu correo.',
-      });
-    } catch (error) {
-      setFeedback({ type: 'error', message: error.message });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function handleVerifySubmit(event) {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setFeedback(null);
-
-    try {
-      await verifyEmail(verificationForm);
-      setMode('login');
-      setLoginForm((current) => ({ ...current, email: verificationForm.email }));
-      setFeedback({ type: 'success', message: 'Email verificado. Ya puedes iniciar sesión.' });
     } catch (error) {
       setFeedback({ type: 'error', message: error.message });
     } finally {
@@ -109,9 +83,11 @@ export default function AuthModal() {
 
     try {
       const response = await requestPasswordReset(resetRequestEmail);
-      setResetConfirmForm((current) => ({ ...current, email: resetRequestEmail }));
       setMode('reset-confirm');
-      setFeedback({ type: 'success', message: response?.message || 'Código enviado al correo indicado.' });
+      setFeedback({
+        type: 'success',
+        message: response?.message || 'Si el correo existe, recibirás un email de Shopify con un enlace.',
+      });
     } catch (error) {
       setFeedback({ type: 'error', message: error.message });
     } finally {
@@ -158,10 +134,9 @@ export default function AuthModal() {
           <h2>OG Canna</h2>
           <p className="muted-copy">
             {mode === 'login' && 'Inicia sesión para acceder a tu experiencia premium.'}
-            {mode === 'register' && 'Regístrate con los datos que exige la API Java.'}
-            {mode === 'verify' && 'Verifica tu email con el código de seis dígitos.'}
-            {mode === 'reset-request' && 'Solicita un código de recuperación.'}
-            {mode === 'reset-confirm' && 'Confirma el cambio con código y nueva contraseña.'}
+            {mode === 'register' && 'Regístrate con tus datos para crear tu cuenta.'}
+            {mode === 'reset-request' && 'Solicita un enlace de recuperación por email.'}
+            {mode === 'reset-confirm' && 'Confirma el cambio con el enlace que te llegó por email.'}
           </p>
         </div>
 
@@ -270,21 +245,6 @@ export default function AuthModal() {
                 </div>
               </label>
               <label className="field">
-                <span>Usuario</span>
-                <div className="field-control">
-                  <CircleCheckBig size={16} />
-                  <input
-                    value={registerForm.userName}
-                    onChange={(event) => setRegisterForm((current) => ({ ...current, userName: event.target.value }))}
-                    placeholder="juangarcia"
-                    required
-                  />
-                </div>
-              </label>
-            </div>
-
-            <div className="field-grid field-grid--two">
-              <label className="field">
                 <span>Teléfono</span>
                 <div className="field-control">
                   <Phone size={16} />
@@ -296,6 +256,20 @@ export default function AuthModal() {
                   />
                 </div>
               </label>
+            </div>
+
+            <div className="field-grid field-grid--two">
+              <label className="field">
+                <span>Ciudad</span>
+                <div className="field-control">
+                  <KeyRound size={16} />
+                  <input
+                    value={registerForm.city}
+                    onChange={(event) => setRegisterForm((current) => ({ ...current, city: event.target.value }))}
+                    placeholder="Madrid"
+                  />
+                </div>
+              </label>
               <label className="field">
                 <span>Código postal</span>
                 <div className="field-control">
@@ -304,7 +278,6 @@ export default function AuthModal() {
                     value={registerForm.zipCode}
                     onChange={(event) => setRegisterForm((current) => ({ ...current, zipCode: event.target.value }))}
                     placeholder="28001"
-                    required
                   />
                 </div>
               </label>
@@ -318,90 +291,40 @@ export default function AuthModal() {
                   value={registerForm.address}
                   onChange={(event) => setRegisterForm((current) => ({ ...current, address: event.target.value }))}
                   placeholder="Calle Mayor 1"
-                  required
                 />
               </div>
             </label>
 
-            <div className="field-grid field-grid--two">
-              <label className="field">
-                <span>Ciudad</span>
-                <div className="field-control">
-                  <KeyRound size={16} />
-                  <input
-                    value={registerForm.city}
-                    onChange={(event) => setRegisterForm((current) => ({ ...current, city: event.target.value }))}
-                    placeholder="Madrid"
-                    required
-                  />
-                </div>
-              </label>
-              <label className="field">
-                <span>Contraseña</span>
-                <div className="field-control">
-                  <Lock size={16} />
-                  <input
-                    type={isConfirmPasswordVisible ? 'text' : 'password'}
-                    value={registerForm.password}
-                    onChange={(event) => setRegisterForm((current) => ({ ...current, password: event.target.value }))}
-                    placeholder="Segura123"
-                    required
-                    minLength={8}
-                  />
-                  <button
-                    className="icon-button"
-                    type="button"
-                    onClick={() => setIsConfirmPasswordVisible((current) => !current)}
-                    aria-label="Mostrar contraseña"
-                  >
-                    {isConfirmPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </label>
-            </div>
+            <label className="field">
+              <span>Contraseña</span>
+              <div className="field-control">
+                <Lock size={16} />
+                <input
+                  type={isConfirmPasswordVisible ? 'text' : 'password'}
+                  value={registerForm.password}
+                  onChange={(event) => setRegisterForm((current) => ({ ...current, password: event.target.value }))}
+                  placeholder="Segura123"
+                  required
+                  minLength={8}
+                />
+                <button
+                  className="icon-button"
+                  type="button"
+                  onClick={() => setIsConfirmPasswordVisible((current) => !current)}
+                  aria-label="Mostrar contraseña"
+                >
+                  {isConfirmPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </label>
 
             <div className="auth-footnote">
               <strong>{registerName || 'Tu nueva cuenta'}</strong>
-              <span>Debe cumplir la política de contraseña y la validación de código postal española.</span>
+              <span>Debe cumplir la política de contraseña: mínimo 8 caracteres, mayúscula, minúscula y número.</span>
             </div>
 
             <button className="button button--primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
-            </button>
-          </form>
-        )}
-
-        {mode === 'verify' && (
-          <form className="auth-form" onSubmit={handleVerifySubmit}>
-            <label className="field">
-              <span>Email</span>
-              <div className="field-control">
-                <Mail size={16} />
-                <input
-                  type="email"
-                  required
-                  value={verificationForm.email}
-                  onChange={(event) => setVerificationForm((current) => ({ ...current, email: event.target.value }))}
-                />
-              </div>
-            </label>
-
-            <label className="field">
-              <span>Código de verificación</span>
-              <div className="field-control">
-                <KeyRound size={16} />
-                <input
-                  required
-                  maxLength={6}
-                  value={verificationForm.code}
-                  onChange={(event) => setVerificationForm((current) => ({ ...current, code: event.target.value }))}
-                  placeholder="483921"
-                />
-              </div>
-            </label>
-
-            <button className="button button--primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Verificando...' : 'Verificar email'}
             </button>
           </form>
         )}
@@ -423,33 +346,39 @@ export default function AuthModal() {
             </label>
 
             <button className="button button--primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Solicitando código...' : 'Enviar código'}
+              {isSubmitting ? 'Enviando...' : 'Enviar enlace de recuperación'}
             </button>
           </form>
         )}
 
         {mode === 'reset-confirm' && (
           <form className="auth-form" onSubmit={handleResetConfirmSubmit}>
+            <p className="muted-copy">
+              Revisa tu correo: Shopify te envió un enlace de recuperación. Pega aquí los datos de ese enlace.
+            </p>
             <label className="field">
-              <span>Email</span>
-              <div className="field-control">
-                <Mail size={16} />
-                <input
-                  type="email"
-                  required
-                  value={resetConfirmForm.email}
-                  onChange={(event) => setResetConfirmForm((current) => ({ ...current, email: event.target.value }))}
-                />
-              </div>
-            </label>
-            <label className="field">
-              <span>Código</span>
+              <span>Id de cliente</span>
               <div className="field-control">
                 <KeyRound size={16} />
                 <input
                   required
-                  value={resetConfirmForm.code}
-                  onChange={(event) => setResetConfirmForm((current) => ({ ...current, code: event.target.value }))}
+                  value={resetConfirmForm.customerId}
+                  onChange={(event) =>
+                    setResetConfirmForm((current) => ({ ...current, customerId: event.target.value }))
+                  }
+                />
+              </div>
+            </label>
+            <label className="field">
+              <span>Token</span>
+              <div className="field-control">
+                <KeyRound size={16} />
+                <input
+                  required
+                  value={resetConfirmForm.resetToken}
+                  onChange={(event) =>
+                    setResetConfirmForm((current) => ({ ...current, resetToken: event.target.value }))
+                  }
                 />
               </div>
             </label>
@@ -462,7 +391,9 @@ export default function AuthModal() {
                   required
                   minLength={8}
                   value={resetConfirmForm.newPassword}
-                  onChange={(event) => setResetConfirmForm((current) => ({ ...current, newPassword: event.target.value }))}
+                  onChange={(event) =>
+                    setResetConfirmForm((current) => ({ ...current, newPassword: event.target.value }))
+                  }
                 />
                 <button className="icon-button" type="button" onClick={() => setIsPasswordVisible((current) => !current)}>
                   {isPasswordVisible ? <EyeOff size={16} /> : <Eye size={16} />}

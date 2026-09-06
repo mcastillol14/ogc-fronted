@@ -74,12 +74,19 @@ export function AuthProvider({ children }) {
     return response;
   }
 
+  /** Registro con auto-login: Shopify no requiere verificación por código. */
   async function register(payload) {
-    return authApi.register(payload);
-  }
+    const response = await authApi.register(payload);
+    const nextToken = response?.token;
+    const nextSession = decodeToken(nextToken);
 
-  async function verifyEmail(payload) {
-    return authApi.verifyEmail(payload);
+    persistToken(nextToken);
+    setToken(nextToken);
+    setSession(nextSession);
+    setIsAuthModalOpen(false);
+    setAuthMode('login');
+
+    return response;
   }
 
   async function requestPasswordReset(email) {
@@ -117,7 +124,6 @@ export function AuthProvider({ children }) {
       authMode,
       login,
       register,
-      verifyEmail,
       requestPasswordReset,
       confirmPasswordReset,
       logout,

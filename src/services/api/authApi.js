@@ -8,17 +8,11 @@ export const authApi = {
     });
   },
 
+  /** Devuelve { token } directamente: el registro hace auto-login (Shopify no requiere verificación por código). */
   register(customer) {
     return apiRequest('/api/auth/register', {
       method: 'POST',
       body: customer,
-    });
-  },
-
-  verifyEmail(payload) {
-    return apiRequest('/api/auth/verify', {
-      method: 'POST',
-      body: payload,
     });
   },
 
@@ -29,10 +23,27 @@ export const authApi = {
     });
   },
 
+  /** customerId/resetToken vienen del enlace que Shopify manda por email. */
   confirmPasswordReset(payload) {
     return apiRequest('/api/auth/password/reset/confirm', {
       method: 'POST',
       body: payload,
+    });
+  },
+
+  changeCustomerPassword(payload, token) {
+    return apiRequest('/api/auth/password/customer/change', {
+      method: 'POST',
+      body: payload,
+      token,
+    });
+  },
+
+  changeStaffPassword(payload, token) {
+    return apiRequest('/api/auth/password/staff/change', {
+      method: 'POST',
+      body: payload,
+      token,
     });
   },
 };
