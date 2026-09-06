@@ -1,9 +1,19 @@
-import { ArrowLeft, BadgePercent, CalendarDays, Leaf, Package2 } from 'lucide-react';
+import { ArrowLeft, BadgePercent, CalendarDays, Leaf, Minus, Package2, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatCurrency, formatDate, formatPercent } from '../../utils/formatters';
+import { useCart } from '../../hooks/useCart';
+import { formatCurrency, formatDate, formatPercent, formatStock } from '../../utils/formatters';
 import ProductCard from './ProductCard';
 
 export default function ProductDetailView({ product, relatedProducts }) {
+  const { addItem } = useCart();
+  const [quantity, setQuantity] = useState(1);
+
+  function handleAddToCart() {
+    addItem(product, quantity);
+    setQuantity(1);
+  }
+
   return (
     <div className="detail-page">
       <div className="detail-page__breadcrumbs">
@@ -16,7 +26,6 @@ export default function ProductDetailView({ product, relatedProducts }) {
       <section className="detail-hero">
         <div className="detail-hero__media">
           <img src={product.image} alt={product.name} />
-          <span className="product-badge">{product.badge}</span>
         </div>
 
         <div className="detail-hero__content surface-card">
@@ -30,6 +39,31 @@ export default function ProductDetailView({ product, relatedProducts }) {
             <strong>{formatCurrency(product.price)}</strong>
             <span>{product.weight}</span>
           </div>
+
+          {product.inStock ? (
+            <div className="detail-add-to-cart">
+              <div className="qty-stepper">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                  aria-label="Quitar una unidad"
+                >
+                  <Minus size={14} />
+                </button>
+                <span>{quantity}</span>
+                <button type="button" onClick={() => setQuantity((current) => current + 1)} aria-label="Añadir una unidad">
+                  <Plus size={14} />
+                </button>
+              </div>
+              <button className="button button--primary" type="button" onClick={handleAddToCart}>
+                Añadir al carrito
+              </button>
+            </div>
+          ) : (
+            <div className="detail-add-to-cart">
+              <span className="stock-pill">Agotado</span>
+            </div>
+          )}
 
           <div className="detail-grid">
             <article className="detail-metric">
@@ -49,8 +83,8 @@ export default function ProductDetailView({ product, relatedProducts }) {
             <article className="detail-metric">
               <Package2 size={18} />
               <div>
-                <span>Stock calculado</span>
-                <strong>{product.stock.toFixed(2)} kg</strong>
+                <span>Stock disponible</span>
+                <strong>{formatStock(product.stock, product.stockUnit, 2)}</strong>
               </div>
             </article>
             <article className="detail-metric">

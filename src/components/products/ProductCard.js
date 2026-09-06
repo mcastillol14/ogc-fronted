@@ -1,17 +1,34 @@
-import { Leaf, Star } from 'lucide-react';
+import { Leaf, Plus, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCategoryAccent } from '../../constants/catalog';
-import { formatCurrency, formatPercent } from '../../utils/formatters';
+import { useCart } from '../../hooks/useCart';
+import { formatCurrency, formatPercent, formatStock } from '../../utils/formatters';
 
 export default function ProductCard({ product }) {
   const accent = getCategoryAccent(product.category);
+  const { addItem } = useCart();
+
+  function handleAddToCart(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    addItem(product);
+  }
 
   return (
     <Link className={`product-card product-card--${accent}`} to={`/productos/${product.id}`}>
       <div className="product-card__media">
         <img src={product.image} alt={product.name} />
-        <span className="product-badge">{product.badge}</span>
         {!product.inStock && <span className="product-stock-overlay">Sin stock</span>}
+        {product.inStock && (
+          <button
+            className="icon-button product-card__add"
+            type="button"
+            onClick={handleAddToCart}
+            aria-label={`Añadir ${product.name} al carrito`}
+          >
+            <Plus size={16} />
+          </button>
+        )}
       </div>
 
       <div className="product-card__body">
@@ -19,7 +36,7 @@ export default function ProductCard({ product }) {
           <span className="category-chip">{product.category}</span>
           <span className="rating-chip">
             <Star size={12} />
-            {product.stock.toFixed(1)} kg
+            {formatStock(product.stock, product.stockUnit)}
           </span>
         </div>
 

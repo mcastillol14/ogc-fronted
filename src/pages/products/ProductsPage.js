@@ -2,7 +2,6 @@ import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/AsyncBoundary';
 import ProductCard from '../../components/products/ProductCard';
-import { CATEGORY_LABELS } from '../../constants/appConfig';
 import { productApi } from '../../services/api/productApi';
 
 export default function ProductsPage() {
@@ -30,6 +29,11 @@ export default function ProductsPage() {
     loadProducts();
   }, []);
 
+  const categories = useMemo(() => {
+    const unique = new Set(products.map((product) => product.category).filter(Boolean));
+    return Array.from(unique).sort();
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const matchesCategory = selectedCategory === 'Todos' || product.category === selectedCategory;
@@ -44,7 +48,7 @@ export default function ProductsPage() {
   }, [products, query, selectedCategory]);
 
   if (isLoading) {
-    return <LoadingState title="Cargando catálogo desde /api/products..." />;
+    return <LoadingState title="Cargando catálogo..." />;
   }
 
   if (error) {
@@ -55,10 +59,8 @@ export default function ProductsPage() {
     <div className="page-stack">
       <section className="catalog-hero surface-card">
         <p className="eyebrow">Catálogo exclusivo</p>
-        <h1>Productos premium conectados a la API</h1>
-        <p>
-          Esta vista consume el endpoint público de productos y le aplica el sistema visual del diseño de referencia.
-        </p>
+        <h1>Nuestra selección premium</h1>
+        <p>Filtra por categoría o busca por nombre para encontrar justo lo que necesitas.</p>
       </section>
 
       <section className="filters-panel">
@@ -68,7 +70,7 @@ export default function ProductsPage() {
         </label>
 
         <div className="category-row">
-          {['Todos', ...CATEGORY_LABELS].map((category) => (
+          {['Todos', ...categories].map((category) => (
             <button
               key={category}
               className={`category-pill${selectedCategory === category ? ' is-active' : ''}`}
@@ -84,7 +86,7 @@ export default function ProductsPage() {
       {filteredProducts.length === 0 ? (
         <EmptyState
           title="No hay productos para esos filtros"
-          message="El backend no devolvió coincidencias con los criterios seleccionados."
+          message="Prueba con otra categoría o cambia el término de búsqueda."
         />
       ) : (
         <section className="product-grid">

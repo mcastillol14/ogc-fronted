@@ -9,5 +9,3 @@ export const NAV_LINKS = [
   { to: '/perfil', label: 'Mi Perfil' },
   { to: '/dashboard', label: 'Dashboard' },
 ];
-
-export const CATEGORY_LABELS = ['Flores', 'Extractos', 'Comestibles', 'Topicos', 'Accesorios'];

@@ -1,18 +1,20 @@
-import { resolveProductVisual } from '../../constants/catalog';
 import { apiRequest } from '../http/httpClient';
-
-const CATALOG_CACHE_KEY = 'ogc-products-catalog-v1';
 
 let catalogCache = null;
 let catalogInFlightPromise = null;
 
-function mapProduct(product) {
-  const visual = resolveProductVisual(product?.name);
+// El nombre de Shopify suele traer el peso/tamaño al final (ej. "Pop Corn 10g",
+// "3x Filtre 2g"): lo extraemos para mostrarlo, en vez de inventarlo.
+function extractWeightFromName(name = '') {
+  const match = name.match(/(\d+(?:[.,]\d+)?\s?(?:kg|g|ml|mg))\s*$/i);
+  return match ? match[1] : '';
+}
 
+function mapProduct(product) {
   return {
     id: product.id,
     name: product.name,
-    description: product.description || 'Producto premium OG Canna.',
+    description: product.description || '',
     price: Number(product.price || 0),
     cbdPercentage: Number(product.cbdPercentage || 0),
     thcPercentage: Number(product.thcPercentage || 0),
@@ -21,46 +23,15 @@ function mapProduct(product) {
     nano10Percentage: Number(product.nano10Percentage || 0),
     deltaHcPercentage: Number(product.deltaHcPercentage || 0),
     stock: Number(product.stock || 0),
+    stockUnit: 'UNIT',
     inStock: Number(product.stock || 0) > 0 && product.active !== false,
     active: product.active !== false,
-    category: visual.category,
-    image: visual.image,
-    badge: visual.badge,
-    weight: visual.weight,
+    category: product.category || 'Sin categoría',
+    image: product.image || '/leaf.png',
+    weight: extractWeightFromName(product.name),
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
   };
-}
-
-function readCachedCatalogFromSession() {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  try {
-    const raw = window.sessionStorage.getItem(CATALOG_CACHE_KEY);
-
-    if (!raw) {
-      return null;
-    }
-
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
-  } catch (error) {
-    return null;
-  }
-}
-
-function writeCachedCatalogToSession(catalog) {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  try {
-    window.sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(catalog));
-  } catch (error) {
-    // Ignore quota/security errors in private mode or restricted contexts.
-  }
 }
 
 function findInCatalogById(productId) {
@@ -68,20 +39,12 @@ function findInCatalogById(productId) {
     return null;
   }
 
-  const normalizedId = Number(productId);
-  return catalogCache.find((item) => Number(item.id) === normalizedId) || null;
+  return catalogCache.find((item) => item.id === productId) || null;
 }
 
 export const productApi = {
   async listProducts() {
     if (catalogCache) {
-      return catalogCache;
-    }
-
-    const sessionCachedCatalog = readCachedCatalogFromSession();
-
-    if (sessionCachedCatalog) {
-      catalogCache = sessionCachedCatalog;
       return catalogCache;
     }
 
@@ -91,9 +54,14 @@ export const productApi = {
 
     catalogInFlightPromise = apiRequest('/api/products')
       .then((products) => {
-        catalogCache = Array.isArray(products) ? products.map(mapProduct) : [];
-        writeCachedCatalogToSession(catalogCache);
-        return catalogCache;
+        const mapped = Array.isArray(products) ? products.map(mapProduct) : [];
+        // Solo se guarda en caché una respuesta con productos. Un array vacío
+        // puede ser un estado transitorio y no debe "pegarse" para el resto de
+        // la sesión.
+        if (mapped.length > 0) {
+          catalogCache = mapped;
+        }
+        return mapped;
       })
       .finally(() => {
         catalogInFlightPromise = null;
@@ -117,12 +85,13 @@ export const productApi = {
     return this.listProducts();
   },
 
+  async listAllProductsForAdmin(token) {
+    const products = await apiRequest('/api/products/all', { token });
+    return Array.isArray(products) ? products.map(mapProduct) : [];
+  },
+
   clearCatalogCache() {
     catalogCache = null;
     catalogInFlightPromise = null;
-
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.removeItem(CATALOG_CACHE_KEY);
-    }
   },
 };
