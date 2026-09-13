@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, KeyRound, Lock, Mail, Phone, User, X } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Lock, Mail, Phone, ShieldCheck, User, X } from 'lucide-react';
+import { APP_CONFIG } from '../../constants/appConfig';
 import { useAuth } from '../../hooks/useAuth';
+
+function goToStaffLogin() {
+  window.location.href = `${APP_CONFIG.apiBaseUrl}/shopify/staff/login`;
+}
 
 const INITIAL_REGISTER_FORM = {
   name: '',
@@ -197,6 +202,11 @@ export default function AuthModal() {
 
             <button className="button button--primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Validando acceso...' : 'Entrar'}
+            </button>
+
+            <button className="button button--ghost auth-staff-button" type="button" onClick={goToStaffLogin}>
+              <ShieldCheck size={16} />
+              ¿Eres del equipo? Entrar con Shopify
             </button>
           </form>
         )}

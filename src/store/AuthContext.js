@@ -89,6 +89,19 @@ export function AuthProvider({ children }) {
     return response;
   }
 
+  /** Usado por /auth/staff-callback: el token ya lo emitió el backend tras el OAuth de Shopify. */
+  function applyToken(nextToken) {
+    const nextSession = decodeToken(nextToken);
+
+    persistToken(nextToken);
+    setToken(nextToken);
+    setSession(nextSession);
+    setIsAuthModalOpen(false);
+    setAuthMode('login');
+
+    return nextSession;
+  }
+
   async function requestPasswordReset(email) {
     return authApi.requestPasswordReset(email);
   }
@@ -124,12 +137,14 @@ export function AuthProvider({ children }) {
       authMode,
       login,
       register,
+      applyToken,
       requestPasswordReset,
       confirmPasswordReset,
       logout,
       openAuthModal,
       closeAuthModal,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token, session, profile, isBootstrapping, isAuthModalOpen, authMode],
   );
 
