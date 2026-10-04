@@ -44,70 +44,41 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     async function loadProfile() {
-      if (!token || !session?.userId) {
+      if (!token) {
         setProfile(null);
         return;
       }
 
       try {
-        const nextProfile = await customerApi.getById(session.userId, token);
-        setProfile(nextProfile);
+        setProfile(await customerApi.getMe(token));
       } catch (error) {
         setProfile(null);
       }
     }
 
     loadProfile();
-  }, [session, token]);
+  }, [token]);
 
   async function login(credentials) {
     const response = await authApi.login(credentials);
     const nextToken = response?.token;
-    const nextSession = decodeToken(nextToken);
-
     persistToken(nextToken);
     setToken(nextToken);
-    setSession(nextSession);
+    setSession(decodeToken(nextToken));
     setIsAuthModalOpen(false);
     setAuthMode('login');
-
     return response;
   }
 
-  /** Registro con auto-login: Shopify no requiere verificación por código. */
   async function register(payload) {
     const response = await authApi.register(payload);
     const nextToken = response?.token;
-    const nextSession = decodeToken(nextToken);
-
     persistToken(nextToken);
     setToken(nextToken);
-    setSession(nextSession);
+    setSession(decodeToken(nextToken));
     setIsAuthModalOpen(false);
     setAuthMode('login');
-
     return response;
-  }
-
-  /** Usado por /auth/staff-callback: el token ya lo emitió el backend tras el OAuth de Shopify. */
-  function applyToken(nextToken) {
-    const nextSession = decodeToken(nextToken);
-
-    persistToken(nextToken);
-    setToken(nextToken);
-    setSession(nextSession);
-    setIsAuthModalOpen(false);
-    setAuthMode('login');
-
-    return nextSession;
-  }
-
-  async function requestPasswordReset(email) {
-    return authApi.requestPasswordReset(email);
-  }
-
-  async function confirmPasswordReset(payload) {
-    return authApi.confirmPasswordReset(payload);
   }
 
   function logout() {
@@ -133,18 +104,15 @@ export function AuthProvider({ children }) {
       profile,
       isBootstrapping,
       isAuthenticated: Boolean(token && session),
+      isAdmin: session?.role === 'ADMIN',
       isAuthModalOpen,
       authMode,
       login,
       register,
-      applyToken,
-      requestPasswordReset,
-      confirmPasswordReset,
       logout,
       openAuthModal,
       closeAuthModal,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [token, session, profile, isBootstrapping, isAuthModalOpen, authMode],
   );
 

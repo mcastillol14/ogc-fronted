@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 
 const AdminPage = lazy(() => import('../pages/admin/AdminPage'));
-const StaffCallbackPage = lazy(() => import('../pages/auth/StaffCallbackPage'));
 const DashboardPage = lazy(() => import('../pages/dashboard/DashboardPage'));
 const HomePage = lazy(() => import('../pages/home/HomePage'));
 const NotFoundPage = lazy(() => import('../pages/not-found/NotFoundPage'));
@@ -32,7 +31,6 @@ function AppRouter() {
           <Route element={<ProfilePage />} path="perfil" />
           <Route element={<DashboardPage />} path="dashboard" />
           <Route element={<AdminPage />} path="admin" />
-          <Route element={<StaffCallbackPage />} path="auth/staff-callback" />
           <Route element={<Navigate replace to="/" />} path="home" />
           <Route element={<NotFoundPage />} path="*" />
         </Route>

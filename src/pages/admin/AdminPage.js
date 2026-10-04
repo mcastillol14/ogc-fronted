@@ -1,9 +1,17 @@
+import { useState } from 'react';
 import { EmptyState, LoadingState } from '../../components/common/AsyncBoundary';
+import CustomersPanel from '../../components/admin/CustomersPanel';
 import StockPanel from '../../components/admin/StockPanel';
 import { useAuth } from '../../hooks/useAuth';
 
+const TABS = [
+  { id: 'stock', label: 'Stock' },
+  { id: 'customers', label: 'Clientes' },
+];
+
 export default function AdminPage() {
   const { isAuthenticated, isBootstrapping, openAuthModal, session } = useAuth();
+  const [activeTab, setActiveTab] = useState('stock');
 
   if (isBootstrapping) {
     return <LoadingState title="Validando sesión..." />;
@@ -13,7 +21,7 @@ export default function AdminPage() {
     return (
       <EmptyState
         title="Necesitas iniciar sesión"
-        message="Esta sección es solo para el equipo de administración de la tienda."
+        message="Esta sección es solo para administradores de la tienda."
         action={
           <button className="button button--primary" type="button" onClick={() => openAuthModal('login')}>
             Abrir acceso
@@ -37,10 +45,19 @@ export default function AdminPage() {
       <section className="section-heading section-heading--page">
         <p className="eyebrow">Gestión de tienda</p>
         <h1>Panel de administración</h1>
-        <p>Stock del catálogo, directo desde Shopify.</p>
+        <p>Stock, clientes y permisos de administrador.</p>
       </section>
 
-      <StockPanel />
+      <div className="auth-tabs admin-tabs">
+        {TABS.map((tab) => (
+          <button key={tab.id} className={activeTab === tab.id ? 'is-active' : ''} onClick={() => setActiveTab(tab.id)}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'stock' && <StockPanel />}
+      {activeTab === 'customers' && <CustomersPanel />}
     </div>
   );
 }

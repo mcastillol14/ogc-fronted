@@ -7,5 +7,4 @@ export const APP_CONFIG = {
 export const NAV_LINKS = [
   { to: '/productos', label: 'Productos' },
   { to: '/perfil', label: 'Mi Perfil' },
-  { to: '/dashboard', label: 'Dashboard' },
 ];

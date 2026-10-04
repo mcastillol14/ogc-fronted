@@ -1,7 +1,8 @@
-import { LayoutDashboard, LogOut, Package2, ShieldCheck, ShoppingCart, UserRound } from 'lucide-react';
+import { LayoutDashboard, LogOut, Package2, ShieldCheck, ShoppingCart, UserCog, UserRound } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { NAV_LINKS } from '../../constants/appConfig';
 import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
 import { formatRole } from '../../utils/formatters';
 
 function resolveIcon(label) {
@@ -12,6 +13,8 @@ function resolveIcon(label) {
       return <UserRound size={16} />;
     case 'Dashboard':
       return <LayoutDashboard size={16} />;
+    case 'Admin':
+      return <UserCog size={16} />;
     default:
       return null;
   }
@@ -19,6 +22,11 @@ function resolveIcon(label) {
 
 export default function Navbar() {
   const { isAuthenticated, logout, openAuthModal, profile, session } = useAuth();
+  const { totalItems, openCart } = useCart();
+  const navLinks =
+    session?.role === 'ADMIN'
+      ? [...NAV_LINKS, { to: '/dashboard', label: 'Dashboard' }, { to: '/admin', label: 'Admin' }]
+      : NAV_LINKS;
 
   return (
     <header className="main-header">
@@ -34,7 +42,7 @@ export default function Navbar() {
         </NavLink>
 
         <nav className="main-nav">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <NavLink
               key={link.to}
               className={({ isActive }) => `main-nav__link${isActive ? ' is-active' : ''}`}
@@ -47,9 +55,9 @@ export default function Navbar() {
         </nav>
 
         <div className="main-header__actions">
-          <button className="cart-button" type="button" aria-label="Carrito">
+          <button className="cart-button" type="button" aria-label="Ver carrito" onClick={openCart}>
             <ShoppingCart size={18} />
-            <span>3</span>
+            {totalItems > 0 && <span>{totalItems}</span>}
           </button>
 
           {!isAuthenticated ? (
