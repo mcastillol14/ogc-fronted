@@ -14,7 +14,7 @@ export default function ProfilePage() {
     return (
       <EmptyState
         title="Necesitas iniciar sesión"
-        message="La API protege el perfil con JWT. Abre el modal e inicia sesión para cargar tus datos reales."
+        message="Inicia sesión para ver y gestionar los datos de tu cuenta."
         action={
           <button className="button button--primary" type="button" onClick={() => openAuthModal('login')}>
             Abrir acceso
@@ -29,16 +29,13 @@ export default function ProfilePage() {
       <section className="section-heading section-heading--page">
         <p className="eyebrow">Cuenta</p>
         <h1>Mi perfil</h1>
-        <p>Vista alineada con el diseño premium y enlazada al token JWT activo.</p>
+        <p>Consulta y revisa los datos de tu cuenta.</p>
       </section>
 
       <section className="profile-layout">
         <article className="surface-card profile-summary">
-          <div className="brand-mark brand-mark--profile">
-            {profile?.avatarUrl ? <img src={profile.avatarUrl} alt={profile.name} /> : <img src="/placeholder-user.jpg" alt="Avatar" />}
-          </div>
           <h2>{profile?.name || session?.username || 'Usuario OGC'}</h2>
-          <p>{profile?.email || 'Email protegido por el backend'}</p>
+          <p>{profile?.email || 'Email no disponible'}</p>
           <span className="session-chip">
             <ShieldCheck size={14} />
             {formatRole(profile?.role || session?.role)}

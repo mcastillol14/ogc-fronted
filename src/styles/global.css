@@ -1375,3 +1375,12 @@ td {
   flex-wrap: wrap;
   margin-top: 20px;
 }
+
+.connect-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 32px;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/AsyncBoundary';
+import ShopifyConnectNotice, { isShopifyNotConnected } from '../../components/common/ShopifyConnectNotice';
 import SalesDashboard from '../../components/dashboard/SalesDashboard';
 import { useAuth } from '../../hooks/useAuth';
 import { salesApi } from '../../services/api/salesApi';
@@ -78,7 +79,7 @@ export default function DashboardPage() {
     return (
       <EmptyState
         title="Dashboard protegido"
-        message="La API requiere JWT para consultar ventas. Inicia sesión para intentar consumir /api/sales con tu rol actual."
+        message="Inicia sesión para ver las estadísticas de ventas de tu tienda."
         action={
           <button className="button button--primary" type="button" onClick={() => openAuthModal('login')}>
             Abrir acceso
@@ -89,24 +90,28 @@ export default function DashboardPage() {
   }
 
   if (isLoading) {
-    return <LoadingState title="Consultando ventas desde /api/sales..." />;
+    return <LoadingState title="Cargando tus estadísticas..." />;
   }
 
   if (error?.status === 403 && session?.role === 'CUSTOMER') {
     return (
       <EmptyState
-        title="Tu rol no expone listado de ventas"
-        message="La documentación de la API permite GET /api/sales solo para ADMIN y VENDOR. El dashboard queda preparado para activarse en cuanto exista un endpoint de listado para CUSTOMER."
+        title="Sección no disponible para tu cuenta"
+        message="El dashboard de ventas es una herramienta para el equipo de la tienda. Si crees que deberías tener acceso, contacta con un administrador."
       />
     );
   }
 
   if (error) {
-    return <ErrorState title="No pudimos cargar el dashboard" message={error.message} />;
+    return isShopifyNotConnected(error) ? (
+      <ShopifyConnectNotice />
+    ) : (
+      <ErrorState title="No pudimos cargar el dashboard" message={error.message} />
+    );
   }
 
   if (!sales.length) {
-    return <EmptyState title="Sin ventas disponibles" message="La API respondió correctamente, pero todavía no hay ventas para representar." />;
+    return <EmptyState title="Todavía no hay ventas registradas" message="En cuanto se registre la primera venta, vas a ver aquí toda la actividad de tu tienda." />;
   }
 
   return (

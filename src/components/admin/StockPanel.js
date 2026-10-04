@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { productApi } from '../../services/api/productApi';
 import { formatCurrency, formatStock } from '../../utils/formatters';
 import { LoadingState } from '../common/AsyncBoundary';
+import ShopifyConnectNotice, { isShopifyNotConnected } from '../common/ShopifyConnectNotice';
 
 export default function StockPanel() {
   const { token } = useAuth();
@@ -32,7 +33,11 @@ export default function StockPanel() {
   }
 
   if (error) {
-    return <p className="muted-copy">No pudimos cargar el stock: {error.message}</p>;
+    return isShopifyNotConnected(error) ? (
+      <ShopifyConnectNotice />
+    ) : (
+      <p className="muted-copy">No pudimos cargar el stock: {error.message}</p>
+    );
   }
 
   return (
