@@ -61,14 +61,14 @@ export async function apiRequest(path, options = {}) {
         response = await fetch(buildUrl(path, fallbackBaseUrl), requestInit);
       } catch (retryError) {
         throw new ApiError(
-          'No se pudo conectar con la API. Verifica que el backend Java esté levantado en el puerto 8080.',
+          'No pudimos conectar con la tienda. Comprueba tu conexión e inténtalo de nuevo.',
           0,
           { cause: retryError?.message || retryError },
         );
       }
     } else {
       throw new ApiError(
-        'No se pudo conectar con la API. Verifica que el backend Java esté levantado y accesible.',
+        'No pudimos conectar con la tienda. Comprueba tu conexión e inténtalo de nuevo.',
         0,
         { cause: error?.message || error },
       );

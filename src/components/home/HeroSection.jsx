@@ -26,7 +26,8 @@ export default function HeroSection() {
           OG <span>Canna</span>
         </h1>
         <p className="hero-copy">
-          Selección premium curada con la estética del diseño de referencia y ahora conectada a tu API Java.
+          Selección premium de flores, extractos y comestibles, curada para quienes buscan calidad certificada en
+          cada compra.
         </p>
         <div className="hero-actions">
           <button className="button button--primary button--hero" type="button" onClick={() => navigate('/productos')}>

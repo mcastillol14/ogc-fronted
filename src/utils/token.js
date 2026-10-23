@@ -10,8 +10,8 @@ export function decodeToken(token) {
     const parsed = JSON.parse(decoded);
 
     return {
-      userId: parsed.userId ?? parsed.id ?? null,
-      username: parsed.username ?? parsed.sub ?? '',
+      userId: parsed.userId ?? parsed.id ?? (parsed.sub ? Number(parsed.sub) : null),
+      username: parsed.username ?? '',
       role: parsed.role ?? null,
       expiresAt: parsed.exp ?? null,
     };

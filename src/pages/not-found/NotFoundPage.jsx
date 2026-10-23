@@ -4,7 +4,7 @@ export default function NotFoundPage() {
   return (
     <div className="status-panel">
       <h2>Ruta no encontrada</h2>
-      <p>La sección que buscas no existe en el frontend principal.</p>
+      <p>La página que buscas no existe.</p>
       <Link className="button button--primary" to="/">
         Volver al inicio
       </Link>

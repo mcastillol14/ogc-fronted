@@ -29,6 +29,16 @@ export function formatDate(value) {
   }).format(date);
 }
 
+export function formatStock(stock, stockUnit, decimals = 1) {
+  const value = Number(stock || 0);
+
+  if (stockUnit === 'UNIT') {
+    return `${Math.round(value)} uds`;
+  }
+
+  return `${value.toFixed(decimals)} kg`;
+}
+
 export function formatRole(role) {
   switch (role) {
     case 'ADMIN':

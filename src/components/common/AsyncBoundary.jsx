@@ -3,7 +3,7 @@ export function LoadingState({ title = 'Cargando experiencia premium...' }) {
     <div className="status-panel">
       <div className="status-spinner" />
       <h2>{title}</h2>
-      <p>Estamos consultando la API para renderizar la vista con datos reales.</p>
+      <p>Estamos preparando esta sección para ti.</p>
     </div>
   );
 }
@@ -12,7 +12,7 @@ export function ErrorState({ title = 'No se pudo cargar la vista', message, acti
   return (
     <div className="status-panel status-panel--error">
       <h2>{title}</h2>
-      <p>{message || 'La API no respondió como esperábamos. Revisa el backend o vuelve a intentarlo.'}</p>
+      <p>{message || 'Algo no salió como esperábamos. Vuelve a intentarlo en unos segundos.'}</p>
       {action}
     </div>
   );

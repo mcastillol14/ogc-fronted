@@ -16,6 +16,16 @@ import { formatCurrency, formatDate } from '../../utils/formatters';
 
 const PIE_COLORS = ['#c9a84c', '#7c3f8e', '#dda349', '#36856d', '#5b667f'];
 
+const TOOLTIP_CONTENT_STYLE = {
+  background: '#1a1612',
+  border: '1px solid #2a231a',
+  borderRadius: 8,
+  color: '#f0ebe0',
+};
+
+const TOOLTIP_ITEM_STYLE = { color: '#f0ebe0' };
+const TOOLTIP_LABEL_STYLE = { color: '#8a7d65' };
+
 export default function SalesDashboard({ summary }) {
   return (
     <div className="dashboard-layout">
@@ -23,12 +33,12 @@ export default function SalesDashboard({ summary }) {
         <article className="surface-card stat-card">
           <span>Total ventas</span>
           <strong>{summary.totalSales}</strong>
-          <small>Operaciones visibles para tu rol</small>
+          <small>Operaciones registradas</small>
         </article>
         <article className="surface-card stat-card">
           <span>Facturación</span>
           <strong>{formatCurrency(summary.totalAmount)}</strong>
-          <small>Total acumulado de la API</small>
+          <small>Total acumulado</small>
         </article>
         <article className="surface-card stat-card">
           <span>Ticket medio</span>
@@ -41,7 +51,7 @@ export default function SalesDashboard({ summary }) {
         <article className="surface-card chart-card">
           <div className="chart-card__header">
             <h3>Facturación mensual</h3>
-            <p>Distribución por mes a partir de las ventas devueltas por la API.</p>
+            <p>Evolución de tus ingresos mes a mes.</p>
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={summary.monthlySales}>
@@ -54,7 +64,13 @@ export default function SalesDashboard({ summary }) {
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis dataKey="label" tick={{ fill: '#8a7d65', fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#8a7d65', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip formatter={(value) => formatCurrency(value)} />
+              <Tooltip
+                formatter={(value) => formatCurrency(value)}
+                contentStyle={TOOLTIP_CONTENT_STYLE}
+                itemStyle={TOOLTIP_ITEM_STYLE}
+                labelStyle={TOOLTIP_LABEL_STYLE}
+                cursor={{ stroke: '#2a231a' }}
+              />
               <Area dataKey="amount" stroke="#c9a84c" fill="url(#salesArea)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
@@ -63,7 +79,7 @@ export default function SalesDashboard({ summary }) {
         <article className="surface-card chart-card">
           <div className="chart-card__header">
             <h3>Ventas por cliente</h3>
-            <p>Reparto del volumen según los clientes presentes en el dataset.</p>
+            <p>Reparto de la facturación entre tus clientes principales.</p>
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
@@ -72,7 +88,12 @@ export default function SalesDashboard({ summary }) {
                   <Cell key={entry.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value) => formatCurrency(value)} />
+              <Tooltip
+                formatter={(value) => formatCurrency(value)}
+                contentStyle={TOOLTIP_CONTENT_STYLE}
+                itemStyle={TOOLTIP_ITEM_STYLE}
+                labelStyle={TOOLTIP_LABEL_STYLE}
+              />
             </PieChart>
           </ResponsiveContainer>
         </article>
@@ -87,7 +108,12 @@ export default function SalesDashboard({ summary }) {
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis dataKey="label" tick={{ fill: '#8a7d65', fontSize: 12 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: '#8a7d65', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip />
+              <Tooltip
+                contentStyle={TOOLTIP_CONTENT_STYLE}
+                itemStyle={TOOLTIP_ITEM_STYLE}
+                labelStyle={TOOLTIP_LABEL_STYLE}
+                cursor={{ fill: 'rgba(124, 63, 142, 0.12)' }}
+              />
               <Bar dataKey="count" fill="#7c3f8e" radius={[8, 8, 0, 0]} maxBarSize={48} />
             </BarChart>
           </ResponsiveContainer>
@@ -97,7 +123,7 @@ export default function SalesDashboard({ summary }) {
       <section className="surface-card table-card">
         <div className="section-heading section-heading--compact">
           <p className="eyebrow">Actividad reciente</p>
-          <h2>Ventas consumidas desde /api/sales</h2>
+          <h2>Últimas ventas</h2>
         </div>
         <div className="table-shell">
           <table>
